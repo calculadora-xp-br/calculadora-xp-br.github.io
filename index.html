@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de XP</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#16141f;color:#f2f1f7}
+  main{max-width:480px;margin:0 auto}
+  h1{font-size:1.35rem;margin:4px 0 16px}
+  h2{font-size:1rem;margin:0 0 10px}
+  .card{background:#242131;border-radius:14px;padding:16px;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:block;font-size:.85rem;color:#b9b5cc}
+  input,select{width:100%;margin-top:4px;padding:10px;font-size:1rem;border-radius:8px;border:1px solid #46415c;background:#16141f;color:#fff}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.95rem;color:#fff}
+  .check input{width:20px;height:20px;margin:0}
+  .tempo{font-size:2.2rem;font-weight:800;color:#45f0ee;margin:4px 0 8px}
+  .linha{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #3a354e}
+  .aviso{font-size:.85rem;color:#ffd45e;margin:8px 0 0}
+  .ok{color:#6ee7a0}
+  summary{cursor:pointer;font-weight:600}
+  details>.grid,details>h2{margin-top:12px}
+  hr{border:0;border-top:1px solid #3a354e;margin:16px 0}
+  button{font-size:1rem;padding:10px 14px;border:0;border-radius:8px;background:#8a2be2;color:#fff;font-weight:700;cursor:pointer;margin-top:10px}
+  button.sec{background:#3a354e}
+  .lado{margin-top:22px;align-self:center}
+  .exemplo{display:block;max-width:220px;width:100%;border-radius:10px;margin:12px auto 0}
+  .nota{font-size:.8rem;color:#b9b5cc;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculadora de XP</h1>
+
+  <section class="card">
+    <div class="grid">
+      <label>Raridade<select id="raridade"></select></label>
+      <label class="check lado"><input id="shiny" type="checkbox">Shiny</label>
+      <label>Level atual<input id="de" type="number" inputmode="numeric" min="1" max="100" value="70"></label>
+      <label>Level desejado<input id="ate" type="number" inputmode="numeric" min="2" max="100" value="80"></label>
+      <label>Mundo das estrelas<select id="mundo"></select></label>
+      <label>Estrelas por vez<select id="estrelas">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+      </select></label>
+    </div>
+    <label class="check"><input id="pass" type="checkbox">Game Pass 2x velocidade</label>
+    <label class="check"><input id="titulo" type="checkbox">Conquista 1,25x velocidade</label>
+    <label class="check"><input id="passxp" type="checkbox">Game Pass de XP</label>
+    <label class="check"><input id="pocao" type="checkbox">Poção de XP</label>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <div>Tempo estimado</div>
+    <div class="tempo" id="tempo"></div>
+    <div class="linha"><span>XP necessário</span><strong id="xp"></strong></div>
+    <div class="linha"><span>XP médio por personagem</span><strong id="media"></strong></div>
+    <div class="linha"><span>Personagens para abrir</span><strong id="qtd"></strong></div>
+    <div class="linha"><span>Aberturas por hora</span><strong id="taxa"></strong></div>
+    <p class="aviso" id="aviso"></p>
+  </section>
+
+  <details class="card">
+    <summary>Conferir com o jogo</summary>
+    <p class="nota">Veja no jogo quanto XP o seu personagem pede para o próximo level e digite aqui. A calculadora confere se a tabela dela está certa.</p>
+    <div class="grid" style="margin-top:12px">
+      <label>Raridade<select id="cRar"></select></label>
+      <label>Level do personagem<input id="cLvl" type="number" inputmode="numeric" min="1" max="100"></label>
+      <label style="grid-column:1/-1">XP necessário que aparece no jogo (ex.: 4.93M)<input id="cXp" type="text" inputmode="text" placeholder="4.93M"></label>
+    </div>
+    <img class="exemplo" src="data:image/webp;base64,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" alt="Exemplo: tela do personagem, com o XP necessário depois da barra">
+    <p class="nota" style="text-align:center">Exemplo: o XP necessário é o número depois da barra (aqui, 4.93M no level 87).</p>
+    <button type="button" id="conferir">Conferir</button>
+    <button type="button" class="sec" id="corrigir" hidden>Usar o valor do jogo</button>
+    <p class="aviso" id="resConf"></p>
+    <p class="nota" id="corrs"></p>
+    <button type="button" class="sec" id="restaurar" hidden>Voltar à tabela original</button>
+  </details>
+
+  <details class="card">
+    <summary>Ajustar valores do jogo</summary>
+    <div class="grid">
+      <label>XP do comum (mundo escolhido)<input id="xpComum" type="number" min="0"></label>
+      <label>XP do raro (mundo escolhido)<input id="xpRaro" type="number" min="0"></label>
+      <label>XP do épico (mundo escolhido)<input id="xpEpico" type="number" min="0"></label>
+      <label>Chance do comum (%)<input id="chComum" type="number" min="0" max="100" value="84"></label>
+      <label>Chance do raro (%)<input id="chRaro" type="number" min="0" max="100" value="10"></label>
+      <label>Chance do épico (%)<input id="chEpico" type="number" min="0" max="100" value="6"></label>
+      <label>XP com Game Pass (x)<input id="mGp" type="number" min="1" step="any" value="2"></label>
+      <label>XP com Poção (x)<input id="mPo" type="number" min="1" step="any" value="4"></label>
+      <label>XP com Poção + Game Pass (x)<input id="mAmb" type="number" min="1" step="any" value="6"></label>
+      <label>Multiplicador Shiny (x)<input id="mShiny" type="number" min="0.01" step="any" value="1"></label>
+      <label>Por hora, 1 estrela<input id="h1" type="number" min="1" value="700"></label>
+      <label>Por hora, 2 estrelas<input id="h2" type="number" min="1" value="1400"></label>
+      <label>Por hora, 3 estrelas<input id="h3" type="number" min="1" value="2100"></label>
+      <label>Por hora, 5 estrelas<input id="h5" type="number" min="1" value="3500"></label>
+      <label>Por hora, 6 estrelas<input id="h6" type="number" min="1" value="4200"></label>
+    </div>
+    <p class="aviso">Mudanças aqui valem até fechar a página.</p>
+  </details>
+</main>
+
+<script>
+const raridades = [
+  {id:'comum',nome:'Comum',m:1},{id:'raro',nome:'Raro',m:1.25},{id:'epico',nome:'Épico',m:1.5},
+  {id:'lendario',nome:'Lendário',m:2},{id:'mitico',nome:'Mítico',m:7.5},{id:'secreto',nome:'Secreto',m:12}
+];
+// [XP do comum, XP do raro, XP do épico]. Mundos 4, 5 e 6 são estimados.
+const mundos = {1:[27,88,264],2:[181,396,1188],3:[369,737,2211],4:[534,1070,3210],5:[700,1400,4200],6:[865,1740,5220],7:[1030,2070,6210],8:[1220,2450,7000]};
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('pt-BR');
+const rar = id => raridades.find(r => r.id === id);
+
+let escala = {};
+try { escala = JSON.parse(localStorage.getItem('escalaXP') || '{}') || {}; } catch (e) { escala = {}; }
+function salvar() { try { localStorage.setItem('escalaXP', JSON.stringify(escala)); } catch (e) {} }
+
+for (const r of raridades) { $('raridade').add(new Option(r.nome, r.id)); $('cRar').add(new Option(r.nome, r.id)); }
+for (const m in mundos) $('mundo').add(new Option('Mundo ' + m + (m >= 4 && m <= 6 ? ' (estimado)' : ''), m));
+$('mundo').value = 8;
+
+function carregarMundo() {
+  [$('xpComum').value, $('xpRaro').value, $('xpEpico').value] = mundos[$('mundo').value];
+}
+
+// XP da tabela para passar do level L ao próximo, já com a correção da raridade
+function xpTabela(L, r) {
+  return r.m * (L <= 80 ? 780 * L : 62400 * Math.pow(1.4, L - 80)) * (escala[r.id] || 1);
+}
+
+function limpar(msg) {
+  for (const id of ['tempo','xp','media','qtd','taxa']) $(id).textContent = '-';
+  $('aviso').textContent = msg;
+}
+
+function multXp() {
+  const g = $('passxp').checked, p = $('pocao').checked;
+  return g && p ? Number($('mAmb').value) : g ? Number($('mGp').value) : p ? Number($('mPo').value) : 1;
+}
+
+function calcular() {
+  const de = Number($('de').value), ate = Number($('ate').value), r = rar($('raridade').value);
+  if (!Number.isInteger(de) || !Number.isInteger(ate) || de < 1 || ate > 100 || ate <= de)
+    return limpar('Use levels de 1 a 100, com o desejado maior que o atual.');
+
+  const shiny = $('shiny').checked ? Number($('mShiny').value) : 1;
+  let xp = 0;
+  for (let L = de; L < ate; L++) xp += xpTabela(L, r) * shiny;
+
+  const media = (Number($('xpComum').value) * Number($('chComum').value) +
+                 Number($('xpRaro').value) * Number($('chRaro').value) +
+                 Number($('xpEpico').value) * Number($('chEpico').value)) / 100 * multXp();
+  const taxa = $('h' + $('estrelas').value).value * ($('pass').checked ? 2 : 1) * ($('titulo').checked ? 1.25 : 1);
+  if (!(media > 0) || !(taxa > 0) || !(shiny > 0)) return limpar('Confira os valores em "Ajustar valores do jogo".');
+
+  const qtd = Math.ceil(xp / media);
+  const min = Math.ceil(qtd / taxa * 60);
+  $('tempo').textContent = min < 60 ? min + ' min' : Math.floor(min / 60) + 'h ' + String(min % 60).padStart(2, '0') + 'min';
+  $('xp').textContent = fmt(xp);
+  $('media').textContent = fmt(media);
+  $('qtd').textContent = fmt(qtd);
+  $('taxa').textContent = fmt(taxa);
+
+  const avisos = [];
+  if (de < 70 || ate > 90) avisos.push('Fora da faixa 70 a 90 o cálculo não foi conferido.');
+  if (r.id === 'secreto' && de < 80) avisos.push('Secreto abaixo do level 80 é estimativa.');
+  if ($('mundo').value >= 4 && $('mundo').value <= 6) avisos.push('O XP deste mundo é estimado.');
+  if (escala[r.id]) avisos.push('Usando a correção que você salvou para ' + r.nome + '.');
+  $('aviso').textContent = avisos.join(' ');
+}
+
+// Lê números como 4.93M, 1,80M, 62.4K ou 62.400
+function lerXp(t) {
+  t = String(t).trim().toUpperCase().replace(/\s/g, '');
+  const m = t.match(/^([\d.,]+)([KMB]?)$/);
+  if (!m) return NaN;
+  let n = m[1];
+  if (!m[2] && /^\d{1,3}(\.\d{3})+$/.test(n)) n = n.replace(/\./g, '');
+  else n = n.replace(',', '.');
+  return parseFloat(n) * ({K:1e3, M:1e6, B:1e9}[m[2]] || 1);
+}
+
+let pendente = null;
+function mostrarCorrecoes() {
+  const lista = Object.keys(escala).map(id => rar(id).nome + ' (' + escala[id].toFixed(3).replace('.', ',') + 'x)');
+  $('corrs').textContent = lista.length ? 'Correções salvas: ' + lista.join(', ') + '.' : '';
+  $('restaurar').hidden = !lista.length;
+}
+
+$('conferir').addEventListener('click', () => {
+  const r = rar($('cRar').value), L = Number($('cLvl').value), jogo = lerXp($('cXp').value);
+  $('corrigir').hidden = true; pendente = null; $('resConf').className = 'aviso';
+  if (!Number.isInteger(L) || L < 1 || L > 100 || !(jogo > 0))
+    return void ($('resConf').textContent = 'Digite o level e o XP que aparece no jogo (ex.: 4.93M).');
+  const tab = xpTabela(L, r), razao = jogo / tab;
+  if (Math.abs(razao - 1) <= 0.01) {
+    $('resConf').className = 'aviso ok';
+    $('resConf').textContent = 'Bate! O jogo pede ' + fmt(jogo) + ' e a tabela tem ' + fmt(tab) + '.';
+  } else {
+    pendente = {id: r.id, razao};
+    $('resConf').textContent = 'Diferente: o jogo pede ' + fmt(jogo) + ' e a tabela tem ' + fmt(tab) +
+      '. O jogo pode ter mudado. Toque em "Usar o valor do jogo" para ajustar todos os levels de ' + r.nome + '.';
+    $('corrigir').hidden = false;
+  }
+});
+
+$('corrigir').addEventListener('click', () => {
+  if (!pendente) return;
+  escala[pendente.id] = (escala[pendente.id] || 1) * pendente.razao;
+  salvar(); pendente = null; $('corrigir').hidden = true;
+  $('resConf').className = 'aviso ok';
+  $('resConf').textContent = 'Correção salva. Confira outro level para ter certeza.';
+  mostrarCorrecoes(); calcular();
+});
+
+$('restaurar').addEventListener('click', () => {
+  escala = {}; salvar(); $('corrigir').hidden = true; pendente = null;
+  $('resConf').textContent = ''; mostrarCorrecoes(); calcular();
+});
+
+$('mundo').addEventListener('input', carregarMundo);
+document.addEventListener('input', calcular);
+document.addEventListener('change', calcular);
+carregarMundo();
+mostrarCorrecoes();
+calcular();
+</script>
+</body>
+</html>
